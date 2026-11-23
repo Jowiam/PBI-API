@@ -42,6 +42,11 @@ Udir, Vegvesenet og Politiet har en knapp for å laste ned M-koden som en `.pq`-
 
 ## Hent data til R
 
+I SSBs variabelvelger kan du velge **Kommuner etter fylke** når regionsvariabelen
+inneholder kommuner. Velg fylke og trykk **Velg alle kommuner i fylket**. Knappen
+legger til kommunene som finnes i tabellen og beholder andre valg. Du kan også
+fjerne fylkets kommuner samlet. Kommunekodene følger tabellens regioninndeling.
+
 Alle seks datakildene kan generere et komplett R-skript med det samme utvalget
 som du har valgt på nettsiden.
 

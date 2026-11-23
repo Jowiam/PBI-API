@@ -59,6 +59,12 @@ er valgt. Du trenger ikke endre JSON-valget for å bruke Power Query-fanen.
 
 ### SSB
 
+I regionsvariabelen: velg fylke under **Kommuner etter fylke**, og trykk
+**Velg alle kommuner i fylket**. Bare kommuner som finnes i tabellen legges til.
+Andre valg beholdes. **Fjern fylkets kommuner** fjerner bare disse kommunene;
+**Tøm utvalg** fjerner alle valgte regionverdier. Fylkesknappen gjelder alle
+kommunene i fylket selv om et tekstsøk bare viser noen av dem.
+
 1. Åpne SSB-fanen. Bla i de seks emnegruppene og deres underemner, søk etter
    tabelltittel, variabelnavn eller emne, eller skriv et femsifret tabellnummer.
    Søkeresultatene viser periode, oppdateringsdato, emne og variabler.

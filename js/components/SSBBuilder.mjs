@@ -5,6 +5,7 @@ import {
 } from '../lib/ssb.mjs';
 import { SSBTableExplorer } from './SSBTableExplorer.mjs';
 import { ssbRCode, downloadRScript } from '../lib/rCode.mjs';
+import { ssbCountyGroups, selectCountyMunicipalities } from '../lib/ssbGeography.mjs';
 
 const { createElement: h, useState, useEffect, useRef } = React;
 const number = value => value.toLocaleString('nb-NO');
@@ -15,8 +16,12 @@ const button = (label, onClick, disabled = false, primary = false) => h('button'
 function DimensionPicker({ dim, config, onChange, disabled }) {
     const [search, setSearch] = useState('');
     const [visible, setVisible] = useState(100);
+    const [county, setCounty] = useState('');
+    const counties = ssbCountyGroups(dim);
+    const countyGroup = counties.find(group => group.code === county);
+    const countyCodes = countyGroup ? new Set(countyGroup.municipalities) : null;
     const needle = search.trim().toLocaleLowerCase('nb-NO');
-    const filtered = dim.codes.filter(code => (code + ' ' + (dim.labels[code] || '')).toLocaleLowerCase('nb-NO').includes(needle));
+    const filtered = dim.codes.filter(code => (!countyCodes || countyCodes.has(code)) && (code + ' ' + (dim.labels[code] || '')).toLocaleLowerCase('nb-NO').includes(needle));
     const selected = new Set(config.values);
     function toggle(code) {
         const values = new Set(config.values);
@@ -42,6 +47,16 @@ function DimensionPicker({ dim, config, onChange, disabled }) {
                 onChange: event => onChange({ ...config, count: event.target.value })
             }), h('span', { className: 'text-sm text-gray-600' }, 'Periodene kan være år, kvartaler, måneder eller uker, avhengig av tabellen.')),
         config.mode === 'item' && h(React.Fragment, null,
+            counties.length > 0 && h('div', { className: 'ssb-county-picker' },
+                h('label', null, 'Kommuner etter fylke', h('select', {
+                    className: 'input', 'aria-label': 'Fylke i ' + dim.label, value: countyGroup ? county : '',
+                    onChange: event => { setCounty(event.target.value); setVisible(100); }
+                }, h('option', { value: '' }, 'Vis alle regionverdier'), counties.map(group => h('option', { key: group.code, value: group.code }, group.code + ' · ' + group.label + ' (' + number(group.municipalities.length) + ' kommuner)')))),
+                countyGroup && h(React.Fragment, null,
+                    h('div', { className: 'ssb-actions ssb-selection-actions' },
+                        button('Velg alle kommuner i fylket (' + number(countyGroup.municipalities.length) + ')', () => onChange(selectCountyMunicipalities(config, countyGroup)), countyGroup.municipalities.every(code => selected.has(code))),
+                        button('Fjern fylkets kommuner', () => onChange(selectCountyMunicipalities(config, countyGroup, true)), !countyGroup.municipalities.some(code => selected.has(code)))),
+                    h('p', { className: 'text-sm text-gray-600' }, 'Fylkesvalget gjelder alle kommunene som finnes i denne tabellen, også ved tekstsøk. Andre valgte verdier beholdes. Kommunekodene følger tabellens regioninndeling.'))),
             h('input', {
                 className: 'input', type: 'search', placeholder: 'Søk etter navn eller kode …',
                 'aria-label': 'Søk i ' + dim.label, value: search,
