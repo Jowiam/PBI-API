@@ -1,9 +1,9 @@
 # OECD – regionale datasett for Norden
 
-Prosjektet prioriterer fylker og tilsvarende områder. 22 dokumenterte regionale
+Regionale datasett kan brukes til å sammenligne fylker og tilsvarende områder. 22 regionale
 datasettvalg er lagt til under OECD. 16 vises som standard; seks tillegg med TL2
 som utgangspunkt blir synlige med **Ta også med datasett for større regioner (TL2)**.
-Fjern **Vis bare regionale datasett for prosjektet** for å se generelle OECD-valg.
+Fjern **Vis bare regionale datasett** for å se nasjonale og andre OECD-datasettvalg.
 
 ## Nivåguide
 
@@ -35,7 +35,7 @@ Katalogreferansene bruker `latest`; etter innlasting av struktur lagres den
 konkrete versjonen i spørringen. Lenker går til OECD Data Explorer og følger
 tilgjengelig versjon der.
 
-| Tema og datasett | ID | Vurdering for prosjektet |
+| Tema og datasett | ID | Innhold og geografisk nivå |
 | --- | --- | --- |
 | [Befolkning etter brede aldersgrupper](https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_DEMO%40DF_POP_BROAD) | `DSD_REG_DEMO@DF_POP_BROAD` | Barn, yrkesaktiv alder og eldre; TL2 og TL3. |
 | [Befolkningstetthet og areal](https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bid%5D=DSD_REG_DEMO%40DF_DENSITY) | `DSD_REG_DEMO@DF_DENSITY` | Regional bosetting og areal; TL2 og TL3. |

@@ -8,7 +8,7 @@ OECDs bruksvilkår gjelder; krediter OECD og datasettet ved videre bruk.
 
 - 26 søkbare oppstartsvalg: 22 regionale datasettvalg og fire generelle valg
   (konjunkturindikatorer, BNP, historisk befolkning og månedlig arbeidsledighet).
-  Det regionale prosjektutvalget vises først. OECD-ID-er og engelske navn beholdes;
+  Det regionale utvalget vises først. OECD-ID-er og engelske navn beholdes;
   regionale kort har i tillegg norske titler og beskrivelser. Norske søkeord
   som BNP, befolkning og arbeidsledighet utvides til tilsvarende engelske søkeord.
 - Konjunkturindikatorer har en lokal kopi av OECDs faktiske SDMX-struktur for
