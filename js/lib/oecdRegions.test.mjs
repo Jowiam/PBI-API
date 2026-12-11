@@ -12,8 +12,10 @@ const model = { flow: { space: 'public', agency: 'OECD.CFE.EDS', id: 'DSD_REG_EC
 ] };
 
 test('Regional catalogue prioritises county-relevant subjects and separates TL2 education', () => {
-    assert.equal(OECD_REGIONAL_FLOWS.length, 10);
-    assert.equal(new Set(OECD_REGIONAL_FLOWS.map(flow => flow.id)).size, 10);
+    assert.equal(OECD_REGIONAL_FLOWS.length, 22);
+    assert.equal(new Set(OECD_REGIONAL_FLOWS.map(flow => flow.id)).size, 22);
+    assert.equal(OECD_REGIONAL_FLOWS.filter(flow => flow.regionalFit === 'larger').length, 6);
+    for (const flow of OECD_REGIONAL_FLOWS.filter(flow => flow.regionalFit === 'larger')) assert.equal(flow.defaultRegionalLevel, 'TL2');
     assert.ok(OECD_REGIONAL_FLOWS.every(flow => flow.sourceURL.startsWith('https://data-explorer.oecd.org/') && flow.regional));
     const education = OECD_REGIONAL_FLOWS.find(flow => flow.id === 'DSD_REG_EDU@DF_ATTAIN');
     assert.equal(education.regionalFit, 'larger'); assert.equal(education.defaultRegionalLevel, 'TL2');

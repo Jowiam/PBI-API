@@ -21,7 +21,8 @@ Ingen ekstra Python-pakker er nødvendige.
 
 ## Bruk
 
-Velg FHI, SSB, Udir, Vegvesenet, Politiet, Brønnøysund eller OECD i toppmenyen.
+Velg FHI, SSB, Udir, Vegvesenet, Politiet, Brønnøysund eller OECD i kildemenyen
+til venstre. På mobil bruker du **Velg datakilde** øverst.
 Utvalget i hver del beholdes når du bytter mellom dem.
 
 ### Hent data til R – alle sju kilder
@@ -295,7 +296,7 @@ Strukturoppslag krever OECD-tilgang eller import av en lagret XML-struktur.
 
 ## Brønnøysundregistrene til R
 
-Velg **Brønnøysund · Registerdata** i toppmenyen. Søk etter tema, velg filtre
+Velg **Brønnøysund · Registerdata** i kildemenyen. Søk etter tema, velg filtre
 eller organisasjonsnumre og trykk **Lag R-kode**. Kopier koden eller last ned
 R-skriptet og kjør det i R/RStudio med `httr2` og `jsonlite` installert.
 Resultatet ligger i `data`. Denne kilden har foreløpig bare R-eksport.

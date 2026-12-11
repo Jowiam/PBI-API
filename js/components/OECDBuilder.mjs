@@ -66,6 +66,7 @@ export function OECDBuilder() {
     const [limit, setLimit] = useState(40);
     const [regionalOnly, setRegionalOnly] = useState(true);
     const [includeLarger, setIncludeLarger] = useState(false);
+    const [topic, setTopic] = useState('');
     const [flow, setFlow] = useState(null);
     const [metadata, setMetadata] = useState(null);
     const [selection, setSelection] = useState({});
@@ -171,6 +172,7 @@ export function OECDBuilder() {
     const words = search.trim().toLocaleLowerCase('nb').split(/\s+/).filter(Boolean);
     const matches = (catalog?.flows || []).map(enrichRegionalFlow).filter(flow => {
         if (regionalOnly && (!flow.regional || !includeLarger && flow.regionalFit === 'larger')) return false;
+        if (topic && flow.topic !== topic) return false;
         const haystack = (flow.label + ' ' + (flow.titleNo || '') + ' ' + (flow.description || '') + ' ' + (flow.topic || '') + ' ' + flow.id + ' ' + flow.agency + (flow.regional ? ' norden nordiske fylker regioner' : '')).toLocaleLowerCase('nb');
         return words.every(word => haystack.includes(word) || aliases[word] && haystack.includes(aliases[word]));
     });
@@ -182,24 +184,25 @@ export function OECDBuilder() {
         document.body.appendChild(anchor); anchor.click(); anchor.remove(); setTimeout(() => URL.revokeObjectURL(href), 1000);
     }
     return h('div', { className: 'bg-gradient ssb-app oecd-app' }, h('div', { className: 'container' },
-        h('div', { className: 'text-center mb-8' }, h('h1', null, 'OECD · Internasjonal statistikk'), h('p', null, 'Finn datasett, velg land og variabler, og lag kode til R eller Power BI.')),
-        h('p', { className: 'udir-intro' }, 'OECD begrenser datanedlastinger til 60 per time og kan avvise forespørsler med IP-/botbeskyttelse. Filtervalg utløser ingen datanedlasting. Bruk avgrensede utvalg når du kjører koden.'),
-        h('div', { className: 'ssb-steps', role: 'group', 'aria-label': 'OECD steg' }, button('1 · Finn datasett', () => navigate(1)), button('2 · Velg variabler', () => navigate(2), !flow || !metadata), button('3 · Hent kode', () => navigate(3), !url || !!validation)),
+        h('header', { className: 'ssb-header' }, h('p', { className: 'ssb-eyebrow' }, 'INTERNASJONAL STATISTIKK'), h('h1', null, 'OECD · Regioner og samfunn'), h('p', null, 'Finn regionale data for Norden og lag en spørring til Power BI eller R.')),
+        h('nav', { className: 'ssb-steps', 'aria-label': 'OECD steg' },
+            ['Finn datasett', 'Velg variabler', 'Hent kode'].map((label, index) => h('button', { key: label, type: 'button', 'aria-label': (index + 1) + ' · ' + label, 'aria-current': step === index + 1 ? 'step' : undefined, disabled: index === 1 ? !flow || !metadata : index === 2 ? !url || !!validation : false, onClick: () => navigate(index + 1) }, h('span', { 'aria-hidden': true }, index + 1), label))),
         busy && h('p', { role: 'status' }, busy),
         error && h('div', { role: 'alert', className: 'ssb-error' }, error, !catalog && button('Last utvalget igjen', () => setAttempt(attempt + 1))),
         step === 1 && h('section', { className: 'card' }, h('h2', { ref: heading, tabIndex: -1 }, 'Finn datasett'),
-            h('p', null, catalog?.curated ? 'Utvalget prioriterer regionale datasett for nordiske fylker og tilsvarende områder. Regionale variabler må hentes fra OECD eller importeres som strukturfil. Konjunkturindikatorene har lagrede variabler. Hent hovedkatalogen for flere datasett.' : 'Søk i datasettoversikten fra OECDs hovedområde (public). Andre publiseringsområder kan åpnes med en API-lenke.'),
+            h('p', null, catalog?.curated ? 'Et utvalg for nordiske fylker og tilsvarende regioner. Søk etter et tema eller velg et datasett nedenfor.' : 'Søk i datasettoversikten fra OECDs hovedområde (public). Andre publiseringsområder kan åpnes med en API-lenke.'),
+            h('div', { className: 'catalog-search-bar' },
+                h('label', null, 'Søk i OECD-datasett', h('input', { type: 'search', className: 'input', 'aria-label': 'Søk i OECD-datasett', placeholder: 'F.eks. befolkning, BNP eller levealder', value: search, onChange: event => { setSearch(event.target.value); setLimit(40); } })),
+                h('label', null, 'Tema', h('select', { className: 'input', 'aria-label': 'OECD tema', value: topic, onChange: event => { setTopic(event.target.value); setLimit(40); } }, h('option', { value: '' }, 'Alle temaer'), [...new Set((catalog?.flows || []).map(enrichRegionalFlow).map(item => item.topic).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'nb')).map(value => h('option', { key: value, value }, value))))),
             h('div', { className: 'oecd-regional-guide' },
                 h('label', { className: 'ssb-checkbox' }, h('input', { type: 'checkbox', checked: regionalOnly, onChange: event => { setRegionalOnly(event.target.checked); setLimit(40); } }), 'Vis bare regionale datasett for prosjektet'),
                 regionalOnly && h('label', { className: 'ssb-checkbox' }, h('input', { type: 'checkbox', checked: includeLarger, onChange: event => setIncludeLarger(event.target.checked) }), 'Ta også med datasett for større regioner (TL2)'),
                 h('p', { className: 'text-sm text-gray-600' }, 'Norge, Sverige og Finland: normalt TL3. Danmark: administrative regioner er TL2. Island: TL3-regioner. Dekning varierer mellom indikatorer og land.')),
-            h('label', null, 'Søk i OECD-datasett', h('input', { type: 'search', className: 'input', 'aria-label': 'Søk i OECD-datasett', placeholder: 'F.eks. BNP, population eller unemployment', value: search, onChange: event => { setSearch(event.target.value); setLimit(40); } })),
-            h('div', { className: 'ssb-actions' }, button('Hent hele hovedkatalogen fra OECD', refreshCatalog, !!busy)),
-            catalog && h('p', { role: 'status' }, matches.length + ' datasettversjoner'),
+            h('div', { className: 'catalog-result-bar' }, catalog && h('p', { role: 'status' }, h('strong', null, matches.length), ' datasett'), button('Hent hele hovedkatalogen fra OECD', refreshCatalog, !!busy)),
             h('div', { className: 'brreg-topics' }, matches.slice(0, limit).map(dataset => h('article', { key: flowKey(dataset), className: 'oecd-catalog-entry' },
                 h('button', { type: 'button', className: 'brreg-topic', disabled: !!busy, onClick: () => open(dataset) },
-                    dataset.regional && h('small', null, dataset.topic + ' · ' + (dataset.regionalFit === 'larger' ? 'Større regioner – TL2' : 'Regionalt utvalg – kontroller nivå og dekning')),
-                    h('strong', null, dataset.titleNo || dataset.label), h('small', null, dataset.agency + ' · ' + dataset.id + ' · ' + dataset.version),
+                    dataset.regional && h('small', null, dataset.topic + (dataset.regionalFit === 'larger' ? ' · TL2' : '')),
+                    h('strong', null, dataset.titleNo || dataset.label),
                     dataset.description && h('span', null, dataset.description),
                     dataset.structureFile && h('span', null, 'Lagrede variabler · kan åpnes uten nytt OECD-oppslag')),
                 dataset.sourceURL && h('a', { href: dataset.sourceURL, target: '_blank', rel: 'noopener noreferrer' }, 'Beskrivelse og utvalg hos OECD ↗')))),
@@ -236,6 +239,9 @@ export function OECDBuilder() {
             h('textarea', { className: 'ssb-code', rows: 19, readOnly: true, spellCheck: false, value: code, 'aria-label': 'Generert OECD-spørring' }),
             h('div', { className: 'ssb-actions' }, button('Kopier OECD-kode', async () => { try { await navigator.clipboard.writeText(code); setNotice('Koden er kopiert.'); } catch { setNotice('Marker og kopier koden i feltet.'); } }, !code, true), button('Last ned OECD-kode', download, !code), metadata && button('Endre variabler', () => navigate(2))),
             notice && h('p', { role: 'status' }, notice)),
+        h('details', { className: 'provider-help' }, h('summary', null, 'Om OECD-tilgang og nedlasting'),
+            h('p', null, 'Variablene hentes fra OECD når du åpner et datasett. Konjunkturindikatorene har lagrede variabler. Du kan også importere en ekte strukturfil eller lage kode fra en ferdig API-lenke.'),
+            h('p', null, 'OECD begrenser datanedlastinger til 60 per time og kan avvise forespørsler med IP-/botbeskyttelse. Filtervalg utløser ingen datanedlasting. Bruk avgrensede utvalg når du kjører koden.')),
         h('footer', { className: 'ssb-footer text-sm text-gray-600' }, h('p', null, 'Kilde: OECD. Følg OECDs bruksvilkår og krediter det valgte datasettet.'),
             h('a', { href: 'https://data-explorer.oecd.org/', target: '_blank', rel: 'noopener noreferrer' }, 'OECD Data Explorer ↗'), ' · ',
             h('a', { href: 'https://www.oecd.org/en/data/insights/data-explainers/2024/09/api.html', target: '_blank', rel: 'noopener noreferrer' }, 'API-dokumentasjon ↗'))));

@@ -69,6 +69,15 @@ export function renderSourceSelection(
                         return h('div', {
                             key: source.id,
                             className: 'card card-hover',
+                            role: 'button',
+                            tabIndex: 0,
+                            'aria-label': source.title || source.name,
+                            onKeyDown: function(event) {
+                                if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
+                                    event.preventDefault();
+                                    selectSource(source);
+                                }
+                            },
                             onClick: function() { selectSource(source); }
                         },
                             h('div', { className: 'flex items-start gap-0' },

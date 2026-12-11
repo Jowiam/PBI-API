@@ -1,8 +1,8 @@
 # OECD – regionale datasett for Norden
 
-Prosjektet prioriterer fylker og tilsvarende områder. Ti dokumenterte regionale
-datasettvalg er lagt til under OECD. Ni vises som standard; utdanningsnivå på
-større regioner blir synlig med **Ta også med datasett for større regioner (TL2)**.
+Prosjektet prioriterer fylker og tilsvarende områder. 22 dokumenterte regionale
+datasettvalg er lagt til under OECD. 16 vises som standard; seks tillegg med TL2
+som utgangspunkt blir synlige med **Ta også med datasett for større regioner (TL2)**.
 Fjern **Vis bare regionale datasett for prosjektet** for å se generelle OECD-valg.
 
 ## Nivåguide
@@ -52,6 +52,30 @@ tilgjengelig versjon der.
 slås sammen for å redusere pendlingsskjevhet. Sammenligning med demografidata må
 bruke samme geografiske grunnlag. Byggeren foretar ikke en automatisk slik kobling.
 Se [OECDs geografiske definisjoner](https://www.oecd.org/en/publications/oecd-regions-and-cities-at-a-glance-2026_1fc64125-en/full-report/reader-s-guide_8338ef0b.html).
+
+## Utvidelse med 12 flere datasettvalg
+
+| Tema og datasett | ID | Innhold og nivå |
+| --- | --- | --- |
+| [Regional helse – samlet API-datasett](https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bds%5D=dsDisseminateFinalDMZ&df%5Bid%5D=DSD_REG_HEALTH%40DF_HEALTH&df%5Bvs%5D=&lc=en) | `DSD_REG_HEALTH@DF_HEALTH` | Leger, sykepleiere, sykehussenger, helseutfall og helserisiko. TL2 og TL3 der data finnes. Avgrens indikatorene. |
+| [Helserisiko og luftforurensning](https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bds%5D=dsDisseminateFinalDMZ&df%5Bid%5D=DSD_REG_HEALTH%40DF_RISK&df%5Bvs%5D=&lc=en) | `DSD_REG_HEALTH@DF_RISK` | Fedme, eksponering for PM2.5 og dødelighet ved hjerte-, kar- og luftveissykdommer. TL2; TL3 der data finnes. |
+| [Bolig og bokostnader](https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bds%5D=dsDisseminateFinalDMZ&df%5Bid%5D=DSD_REG_SOC%40DF_HOUSING&df%5Bvs%5D=&lc=en) | `DSD_REG_SOC@DF_HOUSING` | Rom per innbygger og bokostnader. TL2 anbefales som utgangspunkt; kontroller faktisk nivå og indikatordekning i metadata. |
+| [Bredbånd i husholdninger](https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bds%5D=dsDisseminateFinalDMZ&df%5Bid%5D=DSD_REG_SOC%40DF_BROADBAND&df%5Bvs%5D=&lc=en) | `DSD_REG_SOC@DF_BROADBAND` | Andel husholdninger med bredbånd. TL2 anbefales som utgangspunkt; kontroller tilgjengelige regionale nivåer. |
+| [Inntektsulikhet og relativ fattigdom – TL2](https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bds%5D=dsDisseminateFinalDMZ&df%5Bid%5D=DSD_REG_SOC%40DF_INCOME_INEQ&df%5Bvs%5D=&lc=en) | `DSD_REG_SOC@DF_INCOME_INEQ` | Relativ fattigdom og inntektsforholdet mellom øverste og nederste femdel (S80/S20). OECD beskriver større regioner (TL2). |
+| [Trygghet og transportdødelighet](https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bds%5D=dsDisseminateFinalDMZ&df%5Bid%5D=DSD_REG_SOC%40DF_SAFETY&df%5Bvs%5D=&lc=en) | `DSD_REG_SOC@DF_SAFETY` | Drap, kjøretøytyveri og dødsfall knyttet til transport. Kontroller indikator, regionalt nivå og årgang. |
+| [Valgdeltakelse i regionene](https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bds%5D=dsDisseminateFinalDMZ&df%5Bid%5D=DSD_REG_SOC%40DF_VOTER&df%5Bvs%5D=&lc=en) | `DSD_REG_SOC@DF_VOTER` | Deltakelse ved nasjonale valg som andel registrerte velgere. Dette er ikke valgdeltakelse ved fylkestingsvalg. |
+| [Samfunn og levekår – samlet API-datasett](https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bds%5D=dsDisseminateFinalDMZ&df%5Bid%5D=DSD_REG_SOC%40DF_SOC&df%5Bvs%5D=&lc=en) | `DSD_REG_SOC@DF_SOC` | Trygghet, valgdeltakelse, private kjøretøy, bolig og inntektsulikhet. Nivå og dekning varierer mellom indikatorene. |
+| [Patentsøknader og teknologi](https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bds%5D=dsDisseminateFinalDMZ&df%5Bid%5D=DSD_REG_INNOV%40DF_PAT&df%5Bvs%5D=&lc=en) | `DSD_REG_INNOV@DF_PAT` | Internasjonale PCT-patentsøknader etter teknologiområde. TL2 og TL3. Kontroller eventuell storbyaggregering. |
+| [FoU-personale etter sektor – TL2](https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bds%5D=dsDisseminateFinalDMZ&df%5Bid%5D=DSD_REG_INNOV%40DF_RD_PERS&df%5Bvs%5D=&lc=en) | `DSD_REG_INNOV@DF_RD_PERS` | Personer og årsverk i forskning og utvikling etter kjønn og utførende sektor. Større regioner (TL2). |
+| [Innovasjon og FoU – samlet API-datasett](https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bds%5D=dsDisseminateFinalDMZ&df%5Bid%5D=DSD_REG_INNOV%40DF_INNOV&df%5Bvs%5D=&lc=en) | `DSD_REG_INNOV@DF_INNOV` | Patentsøknader, FoU-personale og FoU-utgifter. FoU beskrives på TL2; patentdata kan også finnes på TL3. |
+| [Oppvarmings- og kjølegraddager](https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.CFE.EDS&df%5Bds%5D=dsDisseminateFinalDMZ&df%5Bid%5D=DSD_REG_CLIM%40DF_DEGREE_DAYS&df%5Bvs%5D=&lc=en) | `DSD_REG_CLIM@DF_DEGREE_DAYS` | Modellbaserte klimaindikatorer for oppvarmings- og kjølebehov fra ERA5-Land. TL2 og TL3; ikke faktisk energiforbruk. |
+
+Bolig og bredbånd har TL2 som forsiktig startvalg, ikke som en bekreftet
+avgrensning av alle tilgjengelige nivåer. Samlet innovasjon kombinerer FoU
+på TL2 med patentdata som også kan ha TL3. Bytt nivå etter indikator.
+Samlede API-datasett overlapper de tematiske tabellene: 22 valg er ikke
+22 uavhengige datakilder. Nordisk indikator- og årgangsdekning er ikke bekreftet.
+Graddager er modellberegnet fra ERA5-Land og er ikke målt energiforbruk.
 
 ## Hva regionsnarveien gjør
 

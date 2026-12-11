@@ -18,6 +18,7 @@ const primary = new Set(Object.keys(labels));
 export function BrregBuilder() {
     const [search, setSearch] = useState('');
     const [group, setGroup] = useState('');
+    const [visibleTopics, setVisibleTopics] = useState(24);
     const [id, setId] = useState('');
     const [options, setOptions] = useState({ org: '', parameters: {} });
     const [metadata, setMetadata] = useState(null);
@@ -82,15 +83,16 @@ export function BrregBuilder() {
     const fields = item?.filters ? metadata?.filters[item.filters] || [] : (item?.fields || []).map(([name, label, type]) => ({ name, label, type }));
     const matches = BRREG_TOPICS.filter(value => (!group || value.group === group) && `${value.title} ${value.description} ${value.group}`.toLocaleLowerCase('nb').includes(search.toLocaleLowerCase('nb')));
     return h('div', { className: 'bg-gradient ssb-app brreg-app' }, h('div', { className: 'container' },
-        h('div', { className: 'text-center mb-8' }, h('h1', null, 'Brønnøysund · Registerdata til R'),
-            h('p', null, 'Finn et tema, velg utvalg og kopier et ferdig R-skript. Ingen API-nøkkel nødvendig.')),
+        h('header', { className: 'ssb-header' }, h('p', { className: 'ssb-eyebrow' }, 'BRØNNØYSUNDREGISTRENE'), h('h1', null, 'Virksomheter og registerdata'),
+            h('p', null, 'Finn et tema, velg utvalg og hent et ferdig R-skript. Ingen API-nøkkel nødvendig.')),
         h('p', { className: 'udir-intro' }, `${BRREG_TOPICS.length} temaer og nedlastinger fra åpne tjenester: virksomheter, regnskap, roller, frivillighet, offentlig støtte, partier, statlig struktur og rapporteringsplikter. Denne kilden har foreløpig bare R-eksport.`),
         !item ? h('section', { className: 'card' }, h('h2', null, '1 · Finn tema'),
-            h('div', { className: 'traffic-period' }, h('label', null, 'Søk etter tema', h('input', { type: 'search', className: 'input', value: search, placeholder: 'F.eks. ansatte, regnskap eller kommune', onChange: event => setSearch(event.target.value) })),
-                h('label', null, 'Temaområde', h('select', { className: 'input', 'aria-label': 'Temaområde', value: group, onChange: event => setGroup(event.target.value) }, h('option', { value: '' }, 'Alle temaområder'), [...new Set(BRREG_TOPICS.map(value => value.group))].map(value => h('option', { key: value, value }, value))))),
-            h('p', { role: 'status' }, matches.length + ' temaer'),
-            h('div', { className: 'brreg-topics' }, matches.map(value => h('button', { type: 'button', key: value.id, className: 'brreg-topic', onClick: () => select(value) },
+            h('div', { className: 'catalog-search-bar' }, h('label', null, 'Søk etter tema', h('input', { type: 'search', className: 'input', value: search, placeholder: 'F.eks. ansatte, regnskap eller kommune', onChange: event => { setSearch(event.target.value); setVisibleTopics(24); } })),
+                h('label', null, 'Temaområde', h('select', { className: 'input', 'aria-label': 'Temaområde', value: group, onChange: event => { setGroup(event.target.value); setVisibleTopics(24); } }, h('option', { value: '' }, 'Alle temaområder'), [...new Set(BRREG_TOPICS.map(value => value.group))].map(value => h('option', { key: value, value }, value))))),
+            h('p', { role: 'status', className: 'catalog-count' }, matches.length + ' temaer' + (matches.length > visibleTopics ? ' · viser ' + visibleTopics : '')),
+            h('div', { className: 'brreg-topics' }, matches.slice(0, visibleTopics).map(value => h('button', { type: 'button', key: value.id, className: 'brreg-topic', onClick: () => select(value) },
                 h('small', null, value.group), h('strong', null, value.title), h('span', null, value.description)))),
+            matches.length > visibleTopics && h('div', { className: 'ssb-actions' }, button('Vis flere temaer', () => setVisibleTopics(visibleTopics + 24))),
             !matches.length && h('p', null, 'Ingen treff. Prøv et annet søkeord eller temaområde.')) :
             h('section', { className: 'card' }, button('← Alle temaer', () => { setId(''); setShowCode(false); }),
                 h('h2', null, '2 · ' + item.title), h('p', null, item.description),

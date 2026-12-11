@@ -19,7 +19,7 @@ skrive API-kallene selv.
 | **Statens vegvesen** | Trafikkdata fra målestasjoner og åpne vegobjekter fra NVDB API Les V4 | Velg **Trafikkdata** eller **NVDB** under Vegvesenet. Søk etter stasjoner eller vegobjekttyper, filtrer utvalget og lag Power Query-kode eller R-skript. NVDB støtter forhåndsvisning og filtre på fylke, kommune og veg. |
 | **Politiet** | Operative meldinger fra Politiloggen | Filtrer på distrikt, kommune, kategori, status og periode. Lag Power Query-kode eller R-skript som henter alle tilgjengelige sider. |
 | **Brønnøysundregistrene** | 79 temaer og nedlastingsvalg: virksomheter, arbeidssteder, regnskap, roller, fullmakter, konsern, frivillighet, offentlig støtte, partier, statlig struktur, kompensasjonsordninger, endringslogger, kodeverk og rapporteringsplikter | Søk blant temaer og lag **R-skript**. Filtrer virksomheter og støtte, eller oppgi organisasjonsnumre for oppslag. Hele registerbestander har egne nedlastingsvalg. CSV, Excel, komprimert JSON og regnskapskopier i PDF støttes der tjenesten tilbyr det. Foreløpig ingen Power Query-eksport for denne kilden. |
-| **OECD** | Ti regionale datasettvalg for Norden og fire generelle oppstartsvalg via OECD Data Explorer / SDMX | Regionalt utvalg vises først. Velg landets regionkoder og TL-nivå med en snarvei, tilpass variabler/periode og lag R eller Power Query. Større regioner (TL2) er merket separat. Import av API-lenke/SDMX-struktur og innhenting av hovedkatalogen støttes. |
+| **OECD** | 22 regionale datasettvalg og fire generelle oppstartsvalg via OECD Data Explorer / SDMX | Regionalt utvalg vises først. Velg nordiske regionkoder og TL-nivå, tilpass variabler/periode og lag R eller Power Query. Tillegg for større regioner (TL2) er merket separat. Import av API-lenke/SDMX-struktur og innhenting av hovedkatalogen støttes. |
 
 Udir-delen dekker de åtte tabellene fra Elevundersøkelsen som er tilgjengelige
 i denne integrasjonen. Vegvesenet-delen bruker Trafikkdata-API-et og NVDB API Les V4 for vegobjekter. Verktøyet
@@ -27,7 +27,7 @@ omfatter ikke alle datatjenestene fra Udir eller Statens vegvesen.
 
 ## Kom i gang med Power BI
 
-1. Åpne [nettsiden](https://jowiam.github.io/PBI-API/) og velg datakilde i toppmenyen.
+1. Åpne [nettsiden](https://jowiam.github.io/PBI-API/) og velg datakilde i kildemenyen til venstre. På mobil bruker du **Velg datakilde** øverst.
 2. Finn tabellen eller målestasjonene du ønsker data fra.
 3. Tilpass filtre, variabler og tidsperiode.
 4. Velg Power Query og kopier den genererte koden.
@@ -44,8 +44,9 @@ Udir, Vegvesenet og Politiet har en knapp for å laste ned M-koden som en `.pq`-
 ## Hent data til R
 
 **OECD:** Velg datasett i OECD-fanen, tilpass variabler og periode, og velg
-R-skript eller Power Query. Oppstartsutvalget har 14 datasettvalg, inkludert ti
-regionale valg innen demografi, økonomi, arbeidsmarked, helse og utdanning. Bare
+R-skript eller Power Query. Oppstartsutvalget har 26 datasettvalg, inkludert 22
+regionale valg innen demografi, økonomi, arbeidsmarked, helse, utdanning, bolig,
+bredbånd, trygghet, valgdeltakelse, forskning, innovasjon og klima. Bare
 konjunkturindikatorene har lagret variabelstruktur. **Hent hele hovedkatalogen**
 og øvrige strukturoppslag krever tilgang til OECD. En ferdig **Data query-lenke**
 fra OECD Data Explorer kan også brukes direkte uten metadataoppslag.

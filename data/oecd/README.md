@@ -4,9 +4,9 @@ OECD-fanen bruker OECD Data Explorer sitt offentlige SDMX 2.1 API.
 Kilde og dokumentasjon: [OECD data via API](https://www.oecd.org/en/data/insights/data-explainers/2024/09/api.html).
 OECDs bruksvilkår gjelder; krediter OECD og datasettet ved videre bruk.
 
-## Omfang i første versjon
+## Omfang
 
-- Fjorten søkbare oppstartsvalg: ti regionale datasettvalg og fire generelle valg
+- 26 søkbare oppstartsvalg: 22 regionale datasettvalg og fire generelle valg
   (konjunkturindikatorer, BNP, historisk befolkning og månedlig arbeidsledighet).
   Det regionale prosjektutvalget vises først. OECD-ID-er og engelske navn beholdes;
   regionale kort har i tillegg norske titler og beskrivelser. Norske søkeord
@@ -14,9 +14,11 @@ OECDs bruksvilkår gjelder; krediter OECD og datasettet ved videre bruk.
 - Konjunkturindikatorer har en lokal kopi av OECDs faktiske SDMX-struktur for
   `OECD.SDD.STES:DSD_STES@DF_CLI(4.1)`. De øvrige valgene trenger metadataoppslag
   eller import av en ekte strukturfil. Regionale strukturer er ikke konstruert lokalt.
-- [Regionalt utvalg for Norden](./REGIONAL-DATA.md): ni valg som er relevante for
-  fylkesnære problemstillinger, og utdanningsnivå på større regioner (TL2) som et
-  tydelig merket tillegg. De regionale valgkortene lenker til OECDs egne beskrivelser.
+- [Regionalt utvalg for Norden](./REGIONAL-DATA.md): 16 valg vises som standard.
+  Seks tillegg med TL2 som anbefalt utgangspunkt vises ved å velge større regioner:
+  utdanningsnivå, bolig, bredbånd, inntektsulikhet, FoU-personale og samlet innovasjon.
+  For bolig og bredbånd er TL2 et forsiktig startvalg, ikke en påstand om at TL3
+  aldri finnes. De regionale valgkortene lenker til OECDs egne beskrivelser.
 - Når strukturen inneholder `REF_AREA` og `TERRITORIAL_LEVEL`, kan en snarvei
   velge metadataenes regionkoder for Norge, Sverige, Finland, Danmark eller Island
   og sette ønsket TL2/TL3-nivå samtidig. Hele-land-koder legges ikke til av snarveien.
@@ -30,12 +32,12 @@ OECDs bruksvilkår gjelder; krediter OECD og datasettet ved videre bruk.
   men kombinasjonene verifiseres ikke mot datasettets metadata.
 - Lokale SDMX-XML-strukturfiler med kodeverk kan importeres (maksimalt 25 MB).
 
-Denne første versjonen er ikke en lokalt lagret kopi av hele OECD-katalogen.
+Utvalget er ikke en lokalt lagret kopi av hele OECD-katalogen.
 Den henter ikke observasjoner i nettleseren og har ingen datavisning/CSV-forhåndsvisning.
 
 ## Bruk
 
-1. Velg **OECD · Internasjonalt** i toppmenyen.
+1. Velg **OECD · Internasjonalt** i kildemenyen. På mobil bruker du **Velg datakilde** øverst.
 2. Åpne et datasett eller hent hovedkatalogen og søk etter navn/ID.
 3. Velg land og andre variabler. Norge og tilgjengelige nordiske land har egne knapper.
 4. Angi periode som år, måned, dato, kvartal eller halvår. Tom periodegrense betyr

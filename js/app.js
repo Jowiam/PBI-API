@@ -308,10 +308,10 @@ function FHIQueryBuilder() {
         h('a', { href: '#main-content', className: 'skip-link' }, 'Gå til hovedinnhold'),
         renderMetadataModal(showMetadataModal, tableMetadata, closeMetadataModal),
         h('div', { className: 'container', id: 'main-content', tabIndex: -1 },
-            h('div', { className: 'text-center mb-8' },
-                h('h1', { className: 'mb-2' }, 'FHI API Query Builder'),
-                h('p', { className: 'text-gray-600' }, 'Bygg spørringer mot FHIs åpne statistikk-API. '),
-                h('p', { className: 'text-gray-600' }, 'Velg kilde, tabell og variabler. Kopier JSON-spørring, innbyggingskode for Power Query eller last ned som CSV-fil.')
+            h('header', { className: 'ssb-header' },
+                h('p', { className: 'ssb-eyebrow' }, 'FOLKEHELSEINSTITUTTET'),
+                h('h1', { className: 'mb-2' }, 'FHI · Folkehelse'),
+                h('p', { className: 'text-gray-600' }, 'Finn helsestatistikk, velg variabler og lag en spørring til Power BI eller R.')
             ),
             renderStepIndicator(step, selectedSource, selectedTable, finalQuery, setStep),
             h('div', { className: 'card' },
@@ -357,35 +357,50 @@ function FHIQueryBuilder() {
     );
 }
 
+const providers = [
+    { id: 'fhi', name: 'FHI', subject: 'Folkehelse', mark: 'FH', label: 'FHI · Folkehelse', component: FHIQueryBuilder },
+    { id: 'ssb', name: 'SSB', subject: 'Statistikkbanken', mark: 'SS', label: 'SSB · Statistikkbanken', component: SSBBuilder },
+    { id: 'udir', name: 'Udir', subject: 'Utdanning', mark: 'UD', label: 'Udir · Utdanning', component: UdirBuilder },
+    { id: 'vegvesen', name: 'Vegvesenet', subject: 'Veg og trafikk', mark: 'SV', label: 'Vegvesenet · Veg og trafikk', component: VegvesenBuilder },
+    { id: 'politiet', name: 'Politiet', subject: 'Politiloggen', mark: 'PO', label: 'Politiet · Politiloggen', component: PolitietBuilder },
+    { id: 'brreg', name: 'Brønnøysund', subject: 'Registerdata', mark: 'BR', label: 'Brønnøysund · Registerdata', component: BrregBuilder },
+    { id: 'oecd', name: 'OECD', subject: 'Internasjonalt', mark: 'OE', label: 'OECD · Internasjonalt', component: OECDBuilder }
+];
+
 function StatisticsApp() {
     const [provider, setProvider] = useState('fhi');
-    const [ssbOpened, setSSBOpened] = useState(false);
-    const [udirOpened, setUdirOpened] = useState(false);
-    const [vegvesenOpened, setVegvesenOpened] = useState(false);
-    const [politietOpened, setPolitietOpened] = useState(false);
-    const [brregOpened, setBrregOpened] = useState(false);
-    const [oecdOpened, setOECDOpened] = useState(false);
-    return h(React.Fragment, null,
-        h('nav', { className: 'provider-nav', 'aria-label': 'Velg statistikkleverandør' },
-            h('div', { className: 'provider-nav-inner' },
-                h('strong', null, 'Statistikk · API-spørringsbygger'),
-                h('button', { type: 'button', 'aria-pressed': provider === 'fhi', onClick: () => setProvider('fhi') }, 'FHI · Folkehelse'),
-                h('button', { type: 'button', 'aria-pressed': provider === 'ssb', onClick: () => { setSSBOpened(true); setProvider('ssb'); } }, 'SSB · Statistikkbanken'),
-                h('button', { type: 'button', 'aria-pressed': provider === 'udir', onClick: () => { setUdirOpened(true); setProvider('udir'); } }, 'Udir · Utdanning'),
-                h('button', { type: 'button', 'aria-pressed': provider === 'vegvesen', onClick: () => { setVegvesenOpened(true); setProvider('vegvesen'); } }, 'Vegvesenet · Veg og trafikk'),
-                h('button', { type: 'button', 'aria-pressed': provider === 'politiet', onClick: () => { setPolitietOpened(true); setProvider('politiet'); } }, 'Politiet · Politiloggen'),
-                h('button', { type: 'button', 'aria-pressed': provider === 'brreg', onClick: () => { setBrregOpened(true); setProvider('brreg'); } }, 'Brønnøysund · Registerdata'),
-                h('button', { type: 'button', 'aria-pressed': provider === 'oecd', onClick: () => { setOECDOpened(true); setProvider('oecd'); } }, 'OECD · Internasjonalt')
-            )
-        ),
-        h('div', { hidden: provider !== 'fhi' }, h(FHIQueryBuilder)),
-        ssbOpened && h('div', { hidden: provider !== 'ssb' }, h(SSBBuilder)),
-        udirOpened && h('div', { hidden: provider !== 'udir' }, h(UdirBuilder)),
-        vegvesenOpened && h('div', { hidden: provider !== 'vegvesen' }, h(VegvesenBuilder)),
-        politietOpened && h('div', { hidden: provider !== 'politiet' }, h(PolitietBuilder)),
-        brregOpened && h('div', { hidden: provider !== 'brreg' }, h(BrregBuilder)),
-        oecdOpened && h('div', { hidden: provider !== 'oecd' }, h(OECDBuilder)),
-        h(ProjectFooter)
+    const [opened, setOpened] = useState({ fhi: true });
+    function selectProvider(id) {
+        setOpened(previous => ({ ...previous, [id]: true }));
+        setProvider(id);
+    }
+    return h('div', { className: 'statistics-shell' },
+        h('a', { className: 'skip-link', href: '#workspace' }, 'Gå til innhold'),
+        h('header', { className: 'site-masthead' },
+            h('div', { className: 'site-brand' },
+                h('span', { className: 'site-mark', 'aria-hidden': true },
+                    h('svg', { width: 25, height: 25, viewBox: '0 0 24 24', fill: 'none' },
+                        h('path', { d: 'M5 18V11M12 18V5M19 18V8', stroke: 'currentColor', strokeWidth: 3, strokeLinecap: 'round' }))),
+                h('div', null, h('strong', null, 'Statistikk'), h('span', null, 'Spørringsbygger for åpne data'))),
+            h('p', { className: 'site-purpose' }, 'Fra datakilde til ferdig spørring'),
+            h('span', { className: 'export-badge' }, 'Power BI', h('span', { 'aria-hidden': true }, ' / '), 'R')),
+        h('div', { className: 'app-layout' },
+            h('aside', { className: 'source-sidebar' },
+                h('div', { className: 'source-sidebar-heading' }, h('span', null, 'Datakilder'), h('span', null, providers.length)),
+                h('nav', { className: 'provider-nav', 'aria-label': 'Velg statistikkleverandør' },
+                    providers.map(source => h('button', { key: source.id, type: 'button', 'aria-label': source.label, 'aria-pressed': provider === source.id, onClick: () => selectProvider(source.id) },
+                        h('span', { className: 'provider-mark', 'aria-hidden': true }, source.mark),
+                        h('span', { className: 'provider-copy' }, h('strong', null, source.name), h('small', null, source.subject)),
+                        h('span', { className: 'provider-arrow', 'aria-hidden': true }, '›')))),
+                h('label', { className: 'mobile-source-picker' }, 'Velg datakilde',
+                    h('select', { className: 'input', 'aria-label': 'Velg datakilde', value: provider, onChange: event => selectProvider(event.target.value) },
+                        providers.map(source => h('option', { key: source.id, value: source.id }, source.label)))),
+                h('div', { className: 'source-sidebar-note' },
+                    h('strong', null, 'Slik kommer du i gang'),
+                    h('ol', null, h('li', null, 'Finn en tabell eller et tema'), h('li', null, 'Velg område og variabler'), h('li', null, 'Kopier koden til Power BI eller R')))),
+            h('div', { className: 'workspace', id: 'workspace', tabIndex: -1 },
+                providers.map(source => opened[source.id] && h('div', { key: source.id, hidden: provider !== source.id, className: 'provider-pane', 'data-provider': source.id }, h(source.component))),
+                h(ProjectFooter)))
     );
 }
 
