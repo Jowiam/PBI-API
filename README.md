@@ -19,6 +19,7 @@ skrive API-kallene selv.
 | **Statens vegvesen** | Trafikkdata fra målestasjoner og åpne vegobjekter fra NVDB API Les V4 | Velg **Trafikkdata** eller **NVDB** under Vegvesenet. Søk etter stasjoner eller vegobjekttyper, filtrer utvalget og lag Power Query-kode eller R-skript. NVDB støtter forhåndsvisning og filtre på fylke, kommune og veg. |
 | **Politiet** | Operative meldinger fra Politiloggen | Filtrer på distrikt, kommune, kategori, status og periode. Lag Power Query-kode eller R-skript som henter alle tilgjengelige sider. |
 | **Brønnøysundregistrene** | 79 temaer og nedlastingsvalg: virksomheter, arbeidssteder, regnskap, roller, fullmakter, konsern, frivillighet, offentlig støtte, partier, statlig struktur, kompensasjonsordninger, endringslogger, kodeverk og rapporteringsplikter | Søk blant temaer og lag **R-skript**. Filtrer virksomheter og støtte, eller oppgi organisasjonsnumre for oppslag. Hele registerbestander har egne nedlastingsvalg. CSV, Excel, komprimert JSON og regnskapskopier i PDF støttes der tjenesten tilbyr det. Foreløpig ingen Power Query-eksport for denne kilden. |
+| **OECD** | Internasjonal statistikk via OECD Data Explorer / SDMX | Fire oppstartsvalg, søk og innhenting av hovedkatalogen. Velg land, periode og variabler, eller importer en OECD API-lenke/SDMX-struktur. Lag enkle R-skript og Power Query-kode som henter CSV med koder og navn. |
 
 Udir-delen dekker de åtte tabellene fra Elevundersøkelsen som er tilgjengelige
 i denne integrasjonen. Vegvesenet-delen bruker Trafikkdata-API-et og NVDB API Les V4 for vegobjekter. Verktøyet
@@ -42,12 +43,21 @@ Udir, Vegvesenet og Politiet har en knapp for å laste ned M-koden som en `.pq`-
 
 ## Hent data til R
 
+**OECD:** Velg datasett i OECD-fanen, tilpass variabler og periode, og velg
+R-skript eller Power Query. Oppstartsutvalget har fire datasett; bare
+konjunkturindikatorene har lagret variabelstruktur. **Hent hele hovedkatalogen**
+og øvrige strukturoppslag krever tilgang til OECD. En ferdig **Data query-lenke**
+fra OECD Data Explorer kan også brukes direkte uten metadataoppslag.
+OECD har forespørselsgrenser og IP-/botbeskyttelse. Testmiljøet får HTTP 403 ved
+nye API-kall; komplett uthenting av ekte observasjoner er derfor ikke verifisert.
+Se [OECD-integrasjonen og begrensningene](./data/oecd/README.md).
+
 I SSBs variabelvelger kan du velge **Kommuner etter fylke** når regionsvariabelen
 inneholder kommuner. Velg fylke og trykk **Velg alle kommuner i fylket**. Knappen
 legger til kommunene som finnes i tabellen og beholder andre valg. Du kan også
 fjerne fylkets kommuner samlet. Kommunekodene følger tabellens regioninndeling.
 
-Alle seks datakildene kan generere et komplett R-skript med det samme utvalget
+Alle sju datakildene kan generere et komplett R-skript med det samme utvalget
 som du har valgt på nettsiden.
 
 1. Velg tabell eller stasjoner og tilpass filtrene.

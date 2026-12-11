@@ -4,6 +4,7 @@ import { UdirBuilder } from './components/UdirBuilder.mjs';
 import { VegvesenBuilder } from './components/VegvesenBuilder.mjs';
 import { PolitietBuilder } from './components/PolitietBuilder.mjs';
 import { BrregBuilder } from './components/BrregBuilder.mjs';
+import { OECDBuilder } from './components/OECDBuilder.mjs';
 import { ProjectFooter } from './components/ProjectFooter.mjs';
 import { parseTableLabelsCSV } from './lib/csv.mjs';
 import { getTableLabel, getTableCategory, flattenCategories } from './lib/tableLabels.mjs';
@@ -363,6 +364,7 @@ function StatisticsApp() {
     const [vegvesenOpened, setVegvesenOpened] = useState(false);
     const [politietOpened, setPolitietOpened] = useState(false);
     const [brregOpened, setBrregOpened] = useState(false);
+    const [oecdOpened, setOECDOpened] = useState(false);
     return h(React.Fragment, null,
         h('nav', { className: 'provider-nav', 'aria-label': 'Velg statistikkleverandør' },
             h('div', { className: 'provider-nav-inner' },
@@ -372,7 +374,8 @@ function StatisticsApp() {
                 h('button', { type: 'button', 'aria-pressed': provider === 'udir', onClick: () => { setUdirOpened(true); setProvider('udir'); } }, 'Udir · Utdanning'),
                 h('button', { type: 'button', 'aria-pressed': provider === 'vegvesen', onClick: () => { setVegvesenOpened(true); setProvider('vegvesen'); } }, 'Vegvesenet · Veg og trafikk'),
                 h('button', { type: 'button', 'aria-pressed': provider === 'politiet', onClick: () => { setPolitietOpened(true); setProvider('politiet'); } }, 'Politiet · Politiloggen'),
-                h('button', { type: 'button', 'aria-pressed': provider === 'brreg', onClick: () => { setBrregOpened(true); setProvider('brreg'); } }, 'Brønnøysund · Registerdata')
+                h('button', { type: 'button', 'aria-pressed': provider === 'brreg', onClick: () => { setBrregOpened(true); setProvider('brreg'); } }, 'Brønnøysund · Registerdata'),
+                h('button', { type: 'button', 'aria-pressed': provider === 'oecd', onClick: () => { setOECDOpened(true); setProvider('oecd'); } }, 'OECD · Internasjonalt')
             )
         ),
         h('div', { hidden: provider !== 'fhi' }, h(FHIQueryBuilder)),
@@ -381,6 +384,7 @@ function StatisticsApp() {
         vegvesenOpened && h('div', { hidden: provider !== 'vegvesen' }, h(VegvesenBuilder)),
         politietOpened && h('div', { hidden: provider !== 'politiet' }, h(PolitietBuilder)),
         brregOpened && h('div', { hidden: provider !== 'brreg' }, h(BrregBuilder)),
+        oecdOpened && h('div', { hidden: provider !== 'oecd' }, h(OECDBuilder)),
         h(ProjectFooter)
     );
 }

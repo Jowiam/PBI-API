@@ -4,7 +4,7 @@ Dette prosjektet tar utgangspunkt i https://github.com/janhli/FHI-API-Query-Buil
 lastet ned fra `main` 2. november 2026. Originalens kode, dokumentasjon og
 MIT-lisens er beholdt. Se `README.md` og `LICENSE`.
 Den lokale løsningen har i tillegg egne deler for SSB, Udir, Statens vegvesen,
-Politiet og Brønnøysundregistrene.
+Politiet, Brønnøysundregistrene og OECD.
 
 ## Start
 
@@ -21,10 +21,10 @@ Ingen ekstra Python-pakker er nødvendige.
 
 ## Bruk
 
-Velg FHI, SSB, Udir, Vegvesenet, Politiet eller Brønnøysund i toppmenyen.
+Velg FHI, SSB, Udir, Vegvesenet, Politiet, Brønnøysund eller OECD i toppmenyen.
 Utvalget i hver del beholdes når du bytter mellom dem.
 
-### Hent data til R – alle seks kilder
+### Hent data til R – alle sju kilder
 
 Velg tabell eller målestasjoner og ønskede filtre. Bruk **Lag R-kode →**
 eller velg **R-skript** i resultatvisningen.
