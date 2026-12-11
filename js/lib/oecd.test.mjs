@@ -57,7 +57,8 @@ test('OECD exports request one UTF-8 CSV, preserve identifiers and reject non-ob
     const long = oecdRCode(oecdDataURL(flow, Array(2000).fill('NOR').join('+')));
     assert.ok(long.split('\n').every(line => Buffer.byteLength(line) < 4094));
     const catalog = JSON.parse(fs.readFileSync(new URL('../../data/oecd/catalog.json', import.meta.url), 'utf8'));
-    assert.equal(catalog.flows.length, 4);
+    assert.equal(catalog.flows.length, 14);
+    assert.equal(catalog.flows.filter(flow => flow.regional).length, 10);
     assert.ok(catalog.flows.some(flow => flow.structureFile));
 });
 

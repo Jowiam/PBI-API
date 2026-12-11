@@ -1,12 +1,13 @@
 import { OECD_ORIGIN, flowKey, structureURL, catalogURL, parseOECDCatalog, parseOECDStructure, fetchOECDXML,
     initialOECDSelections, oecdSelectionKey, parseOECDURL, selectionsFromOECDKey, oecdDataURL, oecdRCode, oecdPowerQuery } from '../lib/oecd.mjs';
 import { downloadRScript } from '../lib/rCode.mjs';
+import { NORDIC_REGIONAL_LEVELS, OECD_TERRITORY_GUIDE, regionalDimensions, nordicRegionAreas, nordicRegionalSelection, regionalInitialSelection, enrichRegionalFlow } from '../lib/oecdRegions.mjs';
 const { createElement: h, useState, useEffect, useRef } = React;
 const models = new Map();
 const button = (label, onClick, disabled = false, primary = false) => h('button', { type: 'button', className: 'btn ' + (primary ? 'btn-primary' : 'btn-outline'), onClick, disabled }, label);
-const aliases = { bnp: 'gdp', befolkning: 'population', arbeidsledighet: 'unemployment', konjunktur: 'leading', konjunkturer: 'leading' };
+const aliases = { bnp: 'gdp', befolkning: 'population', arbeidsledighet: 'unemployment', konjunktur: 'leading', konjunkturer: 'leading', fylke: 'region', fylker: 'region', sysselsetting: 'employment', arbeidsmarked: 'labour', demografi: 'demography', levealder: 'life expectancy', utdanning: 'educational', verdiskaping: 'value added' };
 
-function Variable({ dimension, choice, onChange }) {
+function Variable({ dimension, choice, onChange, regional = false }) {
     const [search, setSearch] = useState('');
     const [limit, setLimit] = useState(80);
     const values = dimension.values.filter(value => (value.code + ' ' + value.label).toLocaleLowerCase('nb').includes(search.trim().toLocaleLowerCase('nb')));
@@ -27,15 +28,44 @@ function Variable({ dimension, choice, onChange }) {
                     h('span', null, value.label, h('small', null, value.code))))),
                 !values.length && h('p', null, 'Ingen treff.'),
                 values.length > limit && button('Vis flere verdier', () => setLimit(limit + 80)))),
-        dimension.code === 'REF_AREA' && h('div', { className: 'ssb-actions' },
+        dimension.code === 'REF_AREA' && !regional && h('div', { className: 'ssb-actions' },
             button('Velg Norge', () => onChange({ all: false, values: ['NOR'] }), !dimension.values.some(value => value.code === 'NOR')),
             button('Velg tilgjengelige nordiske land', () => onChange({ all: false, values: dimension.values.filter(value => ['NOR', 'SWE', 'DNK', 'FIN', 'ISL'].includes(value.code)).map(value => value.code) }), !dimension.values.some(value => ['NOR', 'SWE', 'DNK', 'FIN', 'ISL'].includes(value.code)))));
+}
+
+function NordicRegions({ metadata, selections, onChange }) {
+    const [country, setCountry] = useState('NOR');
+    const [level, setLevel] = useState(metadata.flow.defaultRegionalLevel || 'TL3');
+    const dimensions = regionalDimensions(metadata);
+    if (!dimensions) return null;
+    const info = NORDIC_REGIONAL_LEVELS.find(item => item.code === country);
+    const areas = nordicRegionAreas(metadata, country);
+    const supported = dimensions.level.values.some(value => value.code === level);
+    const unit = info ? level === info.level ? info.unit : level === 'TL2' ? info.larger : info.smaller : '';
+    return h('section', { className: 'oecd-nordic-panel', 'aria-label': 'Nordiske regioner' },
+        h('h3', null, 'Snarvei til nordiske regioner'),
+        h('div', { className: 'brreg-fields' },
+            h('label', null, 'Land', h('select', { className: 'input', 'aria-label': 'OECD regionalt land', value: country, onChange: event => {
+                const value = event.target.value; setCountry(value);
+                setLevel(value === 'NORDIC' ? 'TL3' : NORDIC_REGIONAL_LEVELS.find(item => item.code === value).level);
+            } }, NORDIC_REGIONAL_LEVELS.map(item => h('option', { key: item.code, value: item.code }, item.label)), h('option', { value: 'NORDIC' }, 'Alle fem land – samme TL-nivå'))),
+            h('label', null, 'Nivå som skal velges', h('select', { className: 'input', 'aria-label': 'OECD regionalt nivå', value: level, onChange: event => setLevel(event.target.value) },
+                h('option', { value: 'TL3', disabled: !dimensions.level.values.some(value => value.code === 'TL3') }, 'TL3 · små regioner'), h('option', { value: 'TL2', disabled: !dimensions.level.values.some(value => value.code === 'TL2') }, 'TL2 · store regioner')))),
+        info && h('p', null, info.label + ': ' + (unit || 'kontroller regioninndelingen hos OECD') + ' på ' + level + '.'),
+        country === 'NORDIC' && h('p', null, 'Samme TL-nivå er ikke samme administrative nivå i alle land. TL3 er danske landsdele; Danmarks administrative regioner er TL2.'),
+        !supported && h('p', { role: 'status' }, 'Dette datasettet tilbyr ikke ' + level + ' i den lastede strukturen. Velg et annet nivå eller datasett.'),
+        !areas.length && h('p', { role: 'status' }, 'Ingen regionale koder for dette utvalget er funnet i metadataene.'),
+        button('Velg regionene på ' + level, () => onChange(nordicRegionalSelection(metadata, selections, country, level)), !supported || !areas.length, true),
+        h('p', { className: 'text-sm text-gray-600' }, areas.length + ' regionale koder finnes i kodeverket. Kodeverket kan inneholde flere nivåer; nivåfilteret avgrenser datauttaket. Indikator- og tidsdekning må kontrolleres i resultatet.'),
+        h('p', { className: 'text-sm text-gray-600' }, 'OECDs grenser og sammenslåinger kan avvike fra dagens fylker. Regionkodene beholdes uendret. ', h('a', { href: OECD_TERRITORY_GUIDE, target: '_blank', rel: 'noopener noreferrer' }, 'Se OECDs territorielle inndeling ↗')));
 }
 
 export function OECDBuilder() {
     const [catalog, setCatalog] = useState(null);
     const [search, setSearch] = useState('');
     const [limit, setLimit] = useState(40);
+    const [regionalOnly, setRegionalOnly] = useState(true);
+    const [includeLarger, setIncludeLarger] = useState(false);
     const [flow, setFlow] = useState(null);
     const [metadata, setMetadata] = useState(null);
     const [selection, setSelection] = useState({});
@@ -73,13 +103,15 @@ export function OECDBuilder() {
     }
     function navigate(value) { controller.current?.abort(); controller.current = null; setBusy(''); setError(''); setNotice(''); setStep(value); }
     function apply(model, imported) {
-        const choices = imported ? selectionsFromOECDKey(model, imported.key) : initialOECDSelections(model);
+        model = { ...model, flow: enrichRegionalFlow(model.flow) };
+        const choices = imported ? selectionsFromOECDKey(model, imported.key) : regionalInitialSelection(model, initialOECDSelections(model));
         setMetadata(model); setFlow(model.flow); setSelection(choices); setDirectKey(null); setPendingImport(null);
         if (imported) setOptions(imported.options);
         models.set(flowKey(model.flow), model);
         setStep(2);
     }
     function open(dataset, imported = null, refresh = false) {
+        dataset = enrichRegionalFlow(dataset);
         setFlow(dataset); setMetadata(null); setDirectKey(null); setPendingImport(imported); setStep(2);
         request(refresh ? 'Oppdaterer variabler fra OECD …' : 'Henter datasett og variabler …', async signal => {
             const cached = models.get(flowKey(dataset));
@@ -125,7 +157,7 @@ export function OECDBuilder() {
             const source = await fetchOECDXML(catalogURL, signal);
             if (!signal.aborted) {
                 const saved = new Map((catalog?.flows || []).filter(flow => flow.structureFile).map(flow => [flowKey(flow), flow.structureFile]));
-                const flows = parseOECDCatalog(source).map(flow => saved.has(flowKey(flow)) ? { ...flow, structureFile: saved.get(flowKey(flow)) } : flow);
+                const flows = parseOECDCatalog(source).map(flow => enrichRegionalFlow(saved.has(flowKey(flow)) ? { ...flow, structureFile: saved.get(flowKey(flow)) } : flow));
                 setCatalog({ curated: false, fetchedAt: new Date().toISOString(), flows }); setLimit(40);
             }
         });
@@ -137,7 +169,11 @@ export function OECDBuilder() {
     }
     const code = url ? format === 'r' ? oecdRCode(url) : format === 'm' ? oecdPowerQuery(url) : url : '';
     const words = search.trim().toLocaleLowerCase('nb').split(/\s+/).filter(Boolean);
-    const matches = (catalog?.flows || []).filter(flow => words.every(word => (flow.label + ' ' + flow.id + ' ' + flow.agency).toLocaleLowerCase('nb').includes(aliases[word] || word)));
+    const matches = (catalog?.flows || []).map(enrichRegionalFlow).filter(flow => {
+        if (regionalOnly && (!flow.regional || !includeLarger && flow.regionalFit === 'larger')) return false;
+        const haystack = (flow.label + ' ' + (flow.titleNo || '') + ' ' + (flow.description || '') + ' ' + (flow.topic || '') + ' ' + flow.id + ' ' + flow.agency + (flow.regional ? ' norden nordiske fylker regioner' : '')).toLocaleLowerCase('nb');
+        return words.every(word => haystack.includes(word) || aliases[word] && haystack.includes(aliases[word]));
+    });
     const combinations = metadata ? metadata.dimensions.reduce((n, dim) => n * (selection[dim.code]?.all ? dim.free ? 1 : dim.values.length : selection[dim.code]?.values.length || 0), 1) : 0;
     function download() {
         if (format === 'r') return downloadRScript(code, 'oecd-' + flow.id.replaceAll('@', '-'));
@@ -152,11 +188,21 @@ export function OECDBuilder() {
         busy && h('p', { role: 'status' }, busy),
         error && h('div', { role: 'alert', className: 'ssb-error' }, error, !catalog && button('Last utvalget igjen', () => setAttempt(attempt + 1))),
         step === 1 && h('section', { className: 'card' }, h('h2', { ref: heading, tabIndex: -1 }, 'Finn datasett'),
-            h('p', null, catalog?.curated ? 'Start med fire utvalgte datasett. Konjunkturindikatorer har lagrede variabelbeskrivelser; de øvrige trenger et oppslag hos OECD. Hent hovedkatalogen for flere datasett.' : 'Søk i datasettoversikten fra OECDs hovedområde (public). Andre publiseringsområder kan åpnes med en API-lenke.'),
+            h('p', null, catalog?.curated ? 'Utvalget prioriterer regionale datasett for nordiske fylker og tilsvarende områder. Regionale variabler må hentes fra OECD eller importeres som strukturfil. Konjunkturindikatorene har lagrede variabler. Hent hovedkatalogen for flere datasett.' : 'Søk i datasettoversikten fra OECDs hovedområde (public). Andre publiseringsområder kan åpnes med en API-lenke.'),
+            h('div', { className: 'oecd-regional-guide' },
+                h('label', { className: 'ssb-checkbox' }, h('input', { type: 'checkbox', checked: regionalOnly, onChange: event => { setRegionalOnly(event.target.checked); setLimit(40); } }), 'Vis bare regionale datasett for prosjektet'),
+                regionalOnly && h('label', { className: 'ssb-checkbox' }, h('input', { type: 'checkbox', checked: includeLarger, onChange: event => setIncludeLarger(event.target.checked) }), 'Ta også med datasett for større regioner (TL2)'),
+                h('p', { className: 'text-sm text-gray-600' }, 'Norge, Sverige og Finland: normalt TL3. Danmark: administrative regioner er TL2. Island: TL3-regioner. Dekning varierer mellom indikatorer og land.')),
             h('label', null, 'Søk i OECD-datasett', h('input', { type: 'search', className: 'input', 'aria-label': 'Søk i OECD-datasett', placeholder: 'F.eks. BNP, population eller unemployment', value: search, onChange: event => { setSearch(event.target.value); setLimit(40); } })),
             h('div', { className: 'ssb-actions' }, button('Hent hele hovedkatalogen fra OECD', refreshCatalog, !!busy)),
             catalog && h('p', { role: 'status' }, matches.length + ' datasettversjoner'),
-            h('div', { className: 'brreg-topics' }, matches.slice(0, limit).map(dataset => h('button', { key: flowKey(dataset), type: 'button', className: 'brreg-topic', disabled: !!busy, onClick: () => open(dataset) }, h('strong', null, dataset.label), h('small', null, dataset.agency + ' · ' + dataset.id + ' · ' + dataset.version), dataset.structureFile && h('span', null, 'Lagrede variabler · kan åpnes uten nytt OECD-oppslag')))),
+            h('div', { className: 'brreg-topics' }, matches.slice(0, limit).map(dataset => h('article', { key: flowKey(dataset), className: 'oecd-catalog-entry' },
+                h('button', { type: 'button', className: 'brreg-topic', disabled: !!busy, onClick: () => open(dataset) },
+                    dataset.regional && h('small', null, dataset.topic + ' · ' + (dataset.regionalFit === 'larger' ? 'Større regioner – TL2' : 'Regionalt utvalg – kontroller nivå og dekning')),
+                    h('strong', null, dataset.titleNo || dataset.label), h('small', null, dataset.agency + ' · ' + dataset.id + ' · ' + dataset.version),
+                    dataset.description && h('span', null, dataset.description),
+                    dataset.structureFile && h('span', null, 'Lagrede variabler · kan åpnes uten nytt OECD-oppslag')),
+                dataset.sourceURL && h('a', { href: dataset.sourceURL, target: '_blank', rel: 'noopener noreferrer' }, 'Beskrivelse og utvalg hos OECD ↗')))),
             catalog && !matches.length && h('p', null, 'Ingen treff. Prøv et engelsk søkeord, hent hovedkatalogen eller lim inn en API-lenke.'),
             matches.length > limit && button('Vis flere datasett', () => setLimit(limit + 40))),
         h('details', { className: 'card oecd-import', open: step === 2 && !metadata && !busy ? true : undefined }, h('summary', null, 'Bruk en OECD API-lenke eller en lagret strukturfil'),
@@ -165,12 +211,15 @@ export function OECDBuilder() {
             h('div', { className: 'ssb-actions' }, button('Åpne lenkens variabler', () => importLink(true), !inputURL || !!busy), button('Lag kode fra lenken', () => importLink(false), !inputURL || !!busy)),
             h('label', null, 'Importer SDMX-struktur (XML)', h('input', { type: 'file', accept: '.xml,application/xml,text/xml', disabled: !!busy, 'aria-label': 'Importer OECD-strukturfil', onChange: event => { const file = event.target.files[0]; event.target.value = ''; importFile(file); } })),
             h('p', { className: 'text-sm text-gray-600' }, 'Velg datasett før filimport dersom filen inneholder flere datasett. Strukturen må inneholde kodeverk og referanser (references=all).')),
-        step === 2 && flow && h('section', { className: 'card' }, h('h2', { ref: heading, tabIndex: -1 }, flow.label || flow.id),
+        step === 2 && flow && h('section', { className: 'card' }, h('h2', { ref: heading, tabIndex: -1 }, flow.titleNo || flow.label || flow.id),
             h('p', { className: 'text-sm text-gray-600' }, flow.agency + ' · ' + flow.id + ' · versjon ' + flow.version),
+            flow.description && h('p', null, flow.description),
+            flow.sourceURL && h('p', null, h('a', { href: flow.sourceURL, target: '_blank', rel: 'noopener noreferrer' }, 'Åpne datasettet hos OECD ↗')),
             h('div', { className: 'ssb-actions' }, button('Hent variabler fra OECD', () => open(flow, pendingImport, true), !!busy)),
             metadata && h(React.Fragment, null,
                 h('p', null, 'Variabelnavn og verdier følger OECDs engelske metadata. Ikke alle kombinasjoner har data. Versjonen lagres i spørringen.'),
-                h('div', { className: 'ssb-dimensions' }, metadata.dimensions.map(dim => h(Variable, { key: flowKey(flow) + dim.code, dimension: dim, choice: selection[dim.code], onChange: value => { setSelection(previous => ({ ...previous, [dim.code]: value })); setNotice(''); } }))),
+                h(NordicRegions, { key: flowKey(flow), metadata, selections: selection, onChange: value => { setSelection(value); setNotice(''); } }),
+                h('div', { className: 'ssb-dimensions' }, metadata.dimensions.map(dim => h(Variable, { key: flowKey(flow) + dim.code, dimension: dim, choice: selection[dim.code], regional: !!regionalDimensions(metadata), onChange: value => { setSelection(previous => ({ ...previous, [dim.code]: value })); setNotice(''); } }))),
                 h('p', { className: 'ssb-summary' }, metadata.dimensions.some(dim => dim.free && selection[dim.code]?.all) ? 'Antall seriekombinasjoner kan ikke beregnes for frie variabler. Avgrens utvalget.' : combinations.toLocaleString('nb') + ' mulige seriekombinasjoner før tidsperioden. Avgrens store utvalg.'),
                 validation && h('p', { role: 'status', className: 'ssb-validation' }, validation),
                 h('div', { className: 'ssb-actions' }, button('Lag R-kode →', () => { setFormat('r'); navigate(3); }, !url || !!validation, true), button('Lag Power Query-kode →', () => { setFormat('m'); navigate(3); }, !url || !!validation)))),

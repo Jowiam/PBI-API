@@ -242,3 +242,7 @@
 .oecd-import summary { cursor: pointer; font-weight: 600; }
 .oecd-app .brreg-topic small { overflow-wrap: anywhere; }
 .oecd-app .ssb-dimension small { overflow-wrap: anywhere; }
+.oecd-nordic-panel, .oecd-regional-guide { border: 1px solid #cbd5e1; border-radius: .6rem; padding: 1rem; background: #f8fafc; margin: 1rem 0; }
+.oecd-catalog-entry { display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
+.oecd-catalog-entry .brreg-topic { width: 100%; flex: 1; }
+.oecd-catalog-entry > a { font-size: .85rem; padding: 0 .25rem .5rem; }

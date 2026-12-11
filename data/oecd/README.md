@@ -6,11 +6,20 @@ OECDs bruksvilkår gjelder; krediter OECD og datasettet ved videre bruk.
 
 ## Omfang i første versjon
 
-- Fire søkbare oppstartsvalg: konjunkturindikatorer, BNP, historisk befolkning og
-  månedlig arbeidsledighet. Engelske navn og OECD-ID-er beholdes. Norske søkeord
+- Fjorten søkbare oppstartsvalg: ti regionale datasettvalg og fire generelle valg
+  (konjunkturindikatorer, BNP, historisk befolkning og månedlig arbeidsledighet).
+  Det regionale prosjektutvalget vises først. OECD-ID-er og engelske navn beholdes;
+  regionale kort har i tillegg norske titler og beskrivelser. Norske søkeord
   som BNP, befolkning og arbeidsledighet utvides til tilsvarende engelske søkeord.
 - Konjunkturindikatorer har en lokal kopi av OECDs faktiske SDMX-struktur for
-  `OECD.SDD.STES:DSD_STES@DF_CLI(4.1)`. De tre øvrige valgene trenger metadataoppslag.
+  `OECD.SDD.STES:DSD_STES@DF_CLI(4.1)`. De øvrige valgene trenger metadataoppslag
+  eller import av en ekte strukturfil. Regionale strukturer er ikke konstruert lokalt.
+- [Regionalt utvalg for Norden](./REGIONAL-DATA.md): ni valg som er relevante for
+  fylkesnære problemstillinger, og utdanningsnivå på større regioner (TL2) som et
+  tydelig merket tillegg. De regionale valgkortene lenker til OECDs egne beskrivelser.
+- Når strukturen inneholder `REF_AREA` og `TERRITORIAL_LEVEL`, kan en snarvei
+  velge metadataenes regionkoder for Norge, Sverige, Finland, Danmark eller Island
+  og sette ønsket TL2/TL3-nivå samtidig. Hele-land-koder legges ikke til av snarveien.
 - **Hent hele hovedkatalogen fra OECD** henter datasettoversikten i `public`.
   Dette er et eksplisitt valg, ikke et kall ved hver filtrering eller sideåpning.
   Katalogen og innlastede strukturer gjenbrukes i minnet under besøket.
@@ -76,7 +85,9 @@ Testmiljøet kunne hente den lagrede konjunkturstrukturen, men fikk senere HTTP
 Fullstendig innhenting av ekte observasjoner er **ikke** bekreftet. Kontrollene
 omfatter parsing av reell OECD-metadata, nettleserflyt, URL-er, generert R/M-kode,
 og syntetiske CSV-svar med nullverdier, manglende observasjoner og statuskoder.
-De fire oppstartsvalgene er ikke fire ferdig verifiserte datauttrekk.
+Oppstartsvalgene er katalogreferanser, ikke ferdig verifiserte datauttrekk.
+Nordisk land-/indikatordekning i de nye regionale datasettene er ikke bekreftet
+med ekte observasjoner på grunn av samme 403-blokkering.
 
 ## Oppdatere lokale metadata
 

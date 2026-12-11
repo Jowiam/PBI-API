@@ -285,6 +285,14 @@ Testene kjøres med `node --test` fra prosjektmappen (Node.js 20 eller nyere).
 En portabel Node.js ligger lokalt under `.tools/node-v22.14.0-win-x64/` og
 kan brukes med `.\.tools\node-v22.14.0-win-x64\node.exe --test`.
 Node.js er ikke nødvendig for å bruke appen.
+## OECD – nordiske regioner
+
+For nordiske OECD-data, se [regionutvalget og nivåguiden](./data/oecd/REGIONAL-DATA.md).
+OECD-fanen prioriterer regionale datasett. Under variabelvalget kan du velge
+land og nivå samtidig: normalt TL3 for Norge/Sverige/Finland, og TL2 for danske
+administrative regioner. Velg øvrige land/nivåer etter OECDs geografiske inndeling.
+Strukturoppslag krever OECD-tilgang eller import av en lagret XML-struktur.
+
 ## Brønnøysundregistrene til R
 
 Velg **Brønnøysund · Registerdata** i toppmenyen. Søk etter tema, velg filtre
